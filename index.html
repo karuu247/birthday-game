@@ -1,1934 +1,385 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="mn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Happy Birthday · 22.07</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Оддын романтик аялал — Төрсөн өдрийн тусгай тоглоом</title>
 <style>
-
-/* =====================================================
-   RESET
-===================================================== */
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+:root{
+  --bg:#07051a; --panel:rgba(18,10,48,.72); --line:#b66cff;
+  --pink:#ff8eea; --purple:#b98cff; --blue:#79bfff; --gold:#ffd77a;
 }
-
-html{
-    scroll-behavior:smooth;
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Georgia,"Times New Roman",serif;color:#fff}
+button{font:inherit;color:white;cursor:pointer}
+#app{width:100%;height:100%;position:relative;overflow:hidden}
+.screen{
+  position:absolute;inset:0;display:none;overflow:auto;
+  background:
+    radial-gradient(circle at 50% 20%,rgba(145,70,255,.22),transparent 34%),
+    radial-gradient(circle at 20% 80%,rgba(255,100,220,.12),transparent 30%),
+    linear-gradient(145deg,#050318,#11062b 48%,#03020e);
 }
-
-body{
-    background:#050308;
-    color:#fff;
-    font-family:Arial, Helvetica, sans-serif;
-    overflow-x:hidden;
+.screen.active{display:flex}
+.stars,.stars:before,.stars:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 1.7px),
+    radial-gradient(circle,rgba(213,171,255,.8) 0 1px,transparent 1.5px);
+  background-size:83px 83px,137px 137px;
+  animation:drift 22s linear infinite;
+  opacity:.55;
 }
-
-
-/* =====================================================
-   INTRO
-===================================================== */
-
-#intro{
-    position:fixed;
-    inset:0;
-    z-index:99999;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    text-align:center;
-
-    background:
-        radial-gradient(
-            circle at center,
-            #3b145f 0%,
-            #160921 45%,
-            #050308 100%
-        );
-
-    transition:1.2s ease;
-}
-
-.intro-content{
-    animation:introIn 1.5s ease;
-}
-
-.intro-small{
-    color:#d8b4fe;
-    letter-spacing:6px;
-    font-size:12px;
-    margin-bottom:25px;
-}
-
-.intro-content h1{
-    font-size:clamp(70px,15vw,150px);
-    line-height:.8;
-
-    background:
-        linear-gradient(
-            90deg,
-            #fff,
-            #e9d5ff,
-            #c084fc,
-            #fff
-        );
-
-    -webkit-background-clip:text;
-    color:transparent;
-
-    animation:shine 3s infinite;
-}
-
-.intro-content p{
-    margin-top:30px;
-    color:#ccc;
-}
-
-.start-btn{
-    margin-top:35px;
-
-    padding:15px 40px;
-
-    border-radius:50px;
-    border:1px solid #c084fc;
-
-    background:rgba(255,255,255,.08);
-    color:#fff;
-
-    cursor:pointer;
-
-    backdrop-filter:blur(15px);
-
-    transition:.4s;
-}
-
-.start-btn:hover{
-    background:#c084fc;
-    transform:scale(1.08);
-
-    box-shadow:
-        0 0 40px rgba(192,132,252,.5);
-}
-
-
-/* =====================================================
-   MAIN
-===================================================== */
-
-#main{
-    display:none;
-}
-
-
-/* =====================================================
-   HERO 3D
-===================================================== */
-
-.hero3d{
-    height:100vh;
-    min-height:650px;
-
-    width:100%;
-
-    position:relative;
-    overflow:hidden;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    background:#050308;
-
-    perspective:1400px;
-}
-
-
-/* =====================================================
-   BACKGROUND PHOTO WORLD
-===================================================== */
-
-.photo-orbit{
-    position:absolute;
-
-    width:100%;
-    height:100%;
-
-    left:50%;
-    top:50%;
-
-    transform:
-        translate(-50%,-50%);
-
-    transform-style:preserve-3d;
-
-    animation:
-        worldRotate 25s ease-in-out infinite;
-}
-
-
-/* =====================================================
-   PHOTOS
-===================================================== */
-
-.orbit-photo{
-    position:absolute;
-
-    width:230px;
-    height:310px;
-
-    overflow:hidden;
-
-    border-radius:20px;
-
-    border:
-        1px solid
-        rgba(255,255,255,.22);
-
-    box-shadow:
-        0 20px 80px rgba(0,0,0,.8),
-        0 0 50px rgba(168,85,247,.12);
-
-    opacity:.58;
-
-    transform-style:preserve-3d;
-
-    transition:
-        opacity .5s,
-        transform .5s;
-}
-
-.orbit-photo img{
-    width:100%;
-    height:100%;
-
-    object-fit:cover;
-
-    filter:
-        brightness(.65)
-        saturate(.75);
-
-    transition:1s;
-}
-
-.orbit-photo:hover{
-    opacity:1;
-}
-
-.orbit-photo:hover img{
-    filter:
-        brightness(.9)
-        saturate(1);
-}
-
-
-/* =====================================================
-   PHOTO POSITIONS
-===================================================== */
-
-.p1{
-    left:5%;
-    top:10%;
-
-    transform:
-        rotate(-12deg)
-        translateZ(-100px);
-
-    animation:float1 7s ease-in-out infinite;
-}
-
-.p2{
-    right:6%;
-    top:8%;
-
-    transform:
-        rotate(13deg)
-        translateZ(-250px);
-
-    animation:float2 8s ease-in-out infinite;
-}
-
-.p3{
-    left:1%;
-    bottom:4%;
-
-    transform:
-        rotate(9deg)
-        translateZ(-200px);
-
-    animation:float3 9s ease-in-out infinite;
-}
-
-.p4{
-    right:2%;
-    bottom:7%;
-
-    transform:
-        rotate(-10deg)
-        translateZ(-150px);
-
-    animation:float4 7s ease-in-out infinite;
-}
-
-.p5{
-    left:27%;
-    top:1%;
-
-    width:180px;
-    height:240px;
-
-    transform:
-        rotate(-5deg)
-        translateZ(-350px);
-
-    animation:float5 8s ease-in-out infinite;
-}
-
-.p6{
-    right:27%;
-    bottom:-5%;
-
-    width:180px;
-    height:240px;
-
-    transform:
-        rotate(7deg)
-        translateZ(-300px);
-
-    animation:float6 9s ease-in-out infinite;
-}
-
-
-/* =====================================================
-   CINEMATIC OVERLAY
-===================================================== */
-
-.hero-overlay{
-    position:absolute;
-    inset:0;
-
-    z-index:5;
-
-    pointer-events:none;
-
-    background:
-
-        radial-gradient(
-            circle at center,
-            transparent 0%,
-            rgba(5,3,10,.15) 30%,
-            rgba(5,3,10,.75) 100%
-        ),
-
-        linear-gradient(
-            to bottom,
-            rgba(5,3,10,.25),
-            rgba(5,3,10,.8)
-        );
-}
-
-
-/* =====================================================
-   HERO CENTER
-===================================================== */
-
-.hero-center{
-    position:relative;
-
-    z-index:10;
-
-    text-align:center;
-
-    max-width:1000px;
-
-    padding:30px;
-}
-
-.hero-date{
-    color:#d8b4fe;
-
-    letter-spacing:8px;
-
-    font-size:13px;
-
-    margin-bottom:35px;
-}
-
-.hero-center h1{
-    font-size:
-        clamp(65px,12vw,150px);
-
-    line-height:.8;
-
-    letter-spacing:-6px;
-
-    text-shadow:
-        0 0 30px rgba(255,255,255,.2),
-        0 0 100px rgba(180,100,255,.4);
-}
-
-.hero-center h1 span{
-    display:block;
-
-    color:#d8b4fe;
-
-    text-shadow:
-        0 0 30px #c084fc,
-        0 0 90px rgba(192,132,252,.5);
-}
-
-.hero-center p{
-    margin-top:40px;
-
-    color:#ddd;
-
-    font-size:18px;
-
-    letter-spacing:2px;
-}
-
-.enter-btn{
-    margin-top:35px;
-
-    padding:14px 40px;
-
-    border-radius:50px;
-
-    border:
-        1px solid
-        rgba(255,255,255,.3);
-
-    background:
-        rgba(255,255,255,.08);
-
-    color:#fff;
-
-    cursor:pointer;
-
-    backdrop-filter:blur(15px);
-
-    transition:.4s;
-}
-
-.enter-btn:hover{
-    background:#c084fc;
-
-    transform:scale(1.08);
-
-    box-shadow:
-        0 0 40px
-        rgba(192,132,252,.5);
-}
-
-
-/* =====================================================
-   SCROLL
-===================================================== */
-
-.scroll{
-    position:absolute;
-
-    z-index:20;
-
-    bottom:25px;
-    left:50%;
-
-    transform:translateX(-50%);
-
-    color:#aaa;
-
-    font-size:10px;
-
-    letter-spacing:5px;
-
-    text-align:center;
-}
-
-.scroll::after{
-    content:"↓";
-
-    display:block;
-
-    font-size:25px;
-
-    margin-top:8px;
-
-    animation:down 1.5s infinite;
-}
-
-
-/* =====================================================
-   MESSAGE
-===================================================== */
-
-.message{
-    min-height:100vh;
-
-    padding:100px 8%;
-
-    display:flex;
-
-    justify-content:center;
-    align-items:center;
-
-    position:relative;
-
-    background:
-
-        radial-gradient(
-            circle at 20% 20%,
-            rgba(168,85,247,.16),
-            transparent 30%
-        ),
-
-        #090611;
-}
-
-.card{
-    max-width:800px;
-
-    padding:65px 45px;
-
-    border-radius:30px;
-
-    border:
-        1px solid
-        rgba(255,255,255,.15);
-
-    background:
-        rgba(255,255,255,.06);
-
-    backdrop-filter:blur(20px);
-
-    box-shadow:
-        0 30px 100px rgba(0,0,0,.5);
-
-    text-align:center;
-}
-
-.card-icon{
-    font-size:55px;
-
-    margin-bottom:25px;
-}
-
-.card h2{
-    font-size:42px;
-
-    margin-bottom:25px;
-}
-
-.card p{
-    color:#ccc;
-
-    line-height:2;
-
-    font-size:16px;
-}
-
-
-/* =====================================================
-   GALLERY
-===================================================== */
-
-.gallery-section{
-    min-height:100vh;
-
-    padding:
-        110px
-        8%
-        100px;
-
-    background:#05040a;
-}
-
+.stars:before{background-size:151px 151px;animation-duration:34s;opacity:.3}
+.stars:after{background-size:223px 223px;animation-duration:46s;opacity:.25}
+@keyframes drift{to{transform:translate3d(30px,45px,0)}}
+.center{position:relative;z-index:2;margin:auto;text-align:center;width:min(92%,760px)}
 .title{
-    text-align:center;
-
-    margin-bottom:60px;
+  font-size:clamp(42px,9vw,94px);letter-spacing:4px;
+  text-shadow:0 0 12px #d98cff,0 0 35px #a13cff;
+  margin:0 0 5px;
 }
-
-.title small{
-    color:#c084fc;
-
-    letter-spacing:5px;
-
-    font-size:12px;
+.subtitle{font-size:clamp(15px,2.4vw,24px);letter-spacing:3px;color:#f3d8ff}
+.date{font-size:clamp(28px,5vw,58px);color:#ffd5ff;margin:25px 0 4px;text-shadow:0 0 18px #ff75e6}
+.mn{font-family:Arial,sans-serif;font-size:clamp(13px,2vw,19px);opacity:.9}
+.btn{
+  border:1px solid #e6a6ff;background:linear-gradient(180deg,rgba(184,93,255,.55),rgba(77,20,130,.55));
+  border-radius:12px;padding:13px 34px;margin-top:25px;
+  box-shadow:0 0 18px rgba(198,103,255,.35),inset 0 0 18px rgba(255,255,255,.08);
+  transition:.25s;letter-spacing:1px
 }
-
-.title h2{
-    margin-top:12px;
-
-    font-size:50px;
+.btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 30px rgba(220,110,255,.7)}
+.glow{animation:glow 2.2s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 25px #ff8ff1,0 0 60px #963cff}}
+.topbar{position:absolute;z-index:5;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center}
+.logoMini{font-size:20px;letter-spacing:2px;color:#f4caff}
+.currency{font-family:Arial,sans-serif;font-size:13px;opacity:.9}
+.gamegrid{position:relative;z-index:2;width:min(1180px,94%);margin:auto;display:grid;gap:18px}
+.panel{background:rgba(9,5,29,.68);border:1px solid rgba(205,137,255,.45);border-radius:18px;box-shadow:0 0 30px rgba(133,60,210,.14),inset 0 0 30px rgba(255,255,255,.02);backdrop-filter:blur(8px)}
+#login .panel{width:min(430px,94vw);padding:40px 28px;margin:auto;text-align:center}
+.big22{font-size:clamp(72px,15vw,150px);line-height:.9;color:#f6d7ff;text-shadow:0 0 20px #bb61ff}
+#lobby .gamegrid{grid-template-columns:1fr}
+.lobbyPanel{padding:22px;min-height:65vh;display:flex;flex-direction:column;justify-content:space-between}
+.profile{display:flex;align-items:center;gap:15px}
+.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #e6a6ff;box-shadow:0 0 18px #9d4cff}
+.lobbyActions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:25px}
+.action{min-width:130px;padding:14px;border:1px solid rgba(220,160,255,.45);border-radius:12px;background:rgba(88,36,130,.3)}
+#heroes .gamegrid{max-width:1100px}
+.heroTitle{text-align:center;font-size:clamp(30px,5vw,55px);margin:0 0 8px;text-shadow:0 0 15px #d97dff}
+.heroSub{text-align:center;color:#e6c8ff;margin-bottom:24px}
+.heroRow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.heroCard{
+  position:relative;padding:10px;border-radius:18px;border:1px solid rgba(216,164,255,.5);
+  background:linear-gradient(145deg,rgba(72,28,113,.45),rgba(8,6,30,.75));
+  transform-style:preserve-3d;transition:transform .15s ease,box-shadow .25s,border-color .25s;
 }
-
-.gallery{
-    max-width:1100px;
-
-    margin:auto;
-
-    display:grid;
-
-    grid-template-columns:
-        repeat(3,1fr);
-
-    gap:18px;
+.heroCard:hover{box-shadow:0 0 35px rgba(210,110,255,.4)}
+.heroCard.selected{border-color:#ffb7f4;box-shadow:0 0 35px rgba(255,100,225,.7);transform:translateY(-8px)}
+.heroCard img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;background:#15102b}
+.heroName{text-align:center;font-size:22px;margin:12px 0 3px;color:#f8d8ff}
+.heroRole{text-align:center;font:12px Arial,sans-serif;color:#cbb7dd}
+.lock{text-align:center;margin-top:14px}
+#match .center,#vs .center,#battle .center{max-width:1050px}
+.matchCircle{width:180px;height:180px;border-radius:50%;margin:25px auto;border:2px solid #d37cff;display:grid;place-items:center;font-size:72px;box-shadow:0 0 35px #8c36ff;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 70px #b64fff;transform:scale(1.03)}}
+.vs{display:grid;grid-template-columns:1fr 180px 1fr;align-items:center;gap:18px}
+.fighter img{width:min(340px,100%);aspect-ratio:3/4;object-fit:cover;border-radius:20px;border:1px solid #e3a2ff;box-shadow:0 0 35px rgba(211,95,255,.35)}
+.fighter h2{font-size:30px;color:#f4d5ff;margin:10px 0 2px}
+.vsword{font-size:65px;color:#ffb8f3;text-shadow:0 0 25px #ff54db}
+#battle .center{display:flex;flex-direction:column;align-items:center}
+.battleArena{
+  width:100%;min-height:62vh;border:1px solid rgba(211,146,255,.45);border-radius:24px;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,rgba(137,64,220,.18),transparent 45%),linear-gradient(120deg,#08051d,#1b0835,#07051b);
 }
-
-.photo{
-    height:380px;
-
-    overflow:hidden;
-
-    border-radius:20px;
-
-    position:relative;
-
-    background:#171020;
-}
-
-.photo:nth-child(2){
-    height:470px;
-
-    margin-top:-45px;
-}
-
-.photo:nth-child(3){
-    height:330px;
-}
-
-.photo img{
-    width:100%;
-    height:100%;
-
-    object-fit:cover;
-
-    transition:.7s;
-}
-
-.photo:hover img{
-    transform:scale(1.1);
-}
-
-.photo::after{
-    content:"";
-
-    position:absolute;
-
-    inset:0;
-
-    background:
-        linear-gradient(
-            transparent,
-            rgba(0,0,0,.5)
-        );
-}
-
-
-/* =====================================================
-   COUNTDOWN
-===================================================== */
-
-.count-section{
-    min-height:100vh;
-
-    display:flex;
-
-    justify-content:center;
-    align-items:center;
-
-    text-align:center;
-
-    background:
-        radial-gradient(
-            circle,
-            #28123c,
-            #080510 65%
-        );
-}
-
-.countdown{
-    display:flex;
-
-    justify-content:center;
-
-    gap:20px;
-
-    margin-top:45px;
-
-    flex-wrap:wrap;
-}
-
-.time{
-    min-width:120px;
-
-    padding:25px 20px;
-
-    border-radius:20px;
-
-    background:
-        rgba(255,255,255,.07);
-
-    border:
-        1px solid
-        rgba(255,255,255,.12);
-
-    backdrop-filter:blur(15px);
-}
-
-.time strong{
-    display:block;
-
-    font-size:45px;
-
-    color:#d8b4fe;
-}
-
-.time span{
-    color:#aaa;
-
-    font-size:11px;
-
-    letter-spacing:2px;
-}
-
-
-/* =====================================================
-   GIFT
-===================================================== */
-
-.gift-section{
-    min-height:100vh;
-
-    display:flex;
-
-    flex-direction:column;
-
-    justify-content:center;
-    align-items:center;
-
-    text-align:center;
-
-    background:#080510;
-}
-
-.gift{
-    width:170px;
-    height:150px;
-
-    margin:
-        55px
-        auto
-        35px;
-
-    position:relative;
-
-    cursor:pointer;
-
-    transition:.4s;
-}
-
-.gift:hover{
-    transform:
-        translateY(-10px)
-        scale(1.05);
-}
-
-.box{
-    position:absolute;
-
-    bottom:0;
-
-    width:170px;
-    height:110px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #7e22ce,
-            #c084fc
-        );
-
-    border-radius:8px;
-}
-
-.lid{
-    position:absolute;
-
-    top:20px;
-    left:-8px;
-
-    width:186px;
-    height:38px;
-
-    background:#d8b4fe;
-
-    border-radius:8px;
-
-    z-index:2;
-}
-
-.ribbon-v{
-    position:absolute;
-
-    left:65px;
-    top:0;
-
-    width:40px;
-    height:150px;
-
-    background:#fff;
-
-    opacity:.8;
-
-    z-index:3;
-}
-
-.gift-message{
-    display:none;
-
-    max-width:600px;
-
-    padding:30px;
-
-    border-radius:20px;
-
-    background:
-        rgba(192,132,252,.1);
-
-    border:
-        1px solid
-        rgba(192,132,252,.3);
-}
-
-.gift-message.show{
-    display:block;
-
-    animation:
-        fadeUp 1s ease;
-}
-
-
-/* =====================================================
-   FINAL
-===================================================== */
-
-.final{
-    min-height:100vh;
-
-    display:flex;
-
-    justify-content:center;
-    align-items:center;
-
-    text-align:center;
-
-    background:
-        radial-gradient(
-            circle at center,
-            #4c1d68,
-            #080510 65%
-        );
-}
-
-.final h2{
-    font-size:
-        clamp(60px,12vw,150px);
-
-    line-height:.85;
-
-    background:
-        linear-gradient(
-            90deg,
-            #fff,
-            #d8b4fe,
-            #c084fc,
-            #fff
-        );
-
-    -webkit-background-clip:text;
-
-    color:transparent;
-}
-
-.final p{
-    margin-top:35px;
-
-    color:#ddd;
-
-    font-size:18px;
-}
-
-
-/* =====================================================
-   PARTICLES
-===================================================== */
-
-.particle{
-    position:fixed;
-
-    top:-30px;
-
-    pointer-events:none;
-
-    z-index:999;
-
-    animation:
-        fall linear forwards;
-}
-
-
-/* =====================================================
-   ANIMATIONS
-===================================================== */
-
-@keyframes introIn{
-
-    from{
-        opacity:0;
-        transform:translateY(30px);
-    }
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-
-}
-
-@keyframes shine{
-
-    0%,100%{
-        filter:brightness(1);
-    }
-
-    50%{
-        filter:brightness(1.5);
-    }
-
-}
-
-@keyframes down{
-
-    0%,100%{
-        transform:translateY(0);
-    }
-
-    50%{
-        transform:translateY(10px);
-    }
-
-}
-
-@keyframes fall{
-
-    to{
-        transform:
-            translateY(110vh)
-            rotate(720deg);
-
-        opacity:0;
-    }
-
-}
-
-@keyframes fadeUp{
-
-    from{
-        opacity:0;
-        transform:translateY(30px);
-    }
-
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
-
-}
-
-
-/* =====================================================
-   3D WORLD MOVEMENT
-===================================================== */
-
-@keyframes worldRotate{
-
-    0%{
-        transform:
-            translate(-50%,-50%)
-            rotateX(3deg)
-            rotateY(-3deg);
-    }
-
-    25%{
-        transform:
-            translate(-50%,-50%)
-            rotateX(-3deg)
-            rotateY(4deg);
-    }
-
-    50%{
-        transform:
-            translate(-50%,-50%)
-            rotateX(3deg)
-            rotateY(8deg);
-    }
-
-    75%{
-        transform:
-            translate(-50%,-50%)
-            rotateX(-3deg)
-            rotateY(2deg);
-    }
-
-    100%{
-        transform:
-            translate(-50%,-50%)
-            rotateX(3deg)
-            rotateY(-3deg);
-    }
-
-}
-
-
-/* =====================================================
-   FLOATING PHOTOS
-===================================================== */
-
-@keyframes float1{
-
-    0%,100%{
-        margin-top:0;
-    }
-
-    50%{
-        margin-top:-28px;
-    }
-
-}
-
-@keyframes float2{
-
-    0%,100%{
-        margin-top:0;
-    }
-
-    50%{
-        margin-top:30px;
-    }
-
-}
-
-@keyframes float3{
-
-    0%,100%{
-        margin-top:0;
-    }
-
-    50%{
-        margin-top:-20px;
-    }
-
-}
-
-@keyframes float4{
-
-    0%,100%{
-        margin-top:0;
-    }
-
-    50%{
-        margin-top:25px;
-    }
-
-}
-
-@keyframes float5{
-
-    0%,100%{
-        margin-top:0;
-    }
-
-    50%{
-        margin-top:-35px;
-    }
-
-}
-
-@keyframes float6{
-
-    0%,100%{
-        margin-top:0;
-    }
-
-    50%{
-        margin-top:35px;
-    }
-
-}
-
-
-/* =====================================================
-   MOBILE
-===================================================== */
-
+.battleArena:before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent,rgba(206,101,255,.08),transparent 30%);animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.healths{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;gap:20px;z-index:3}
+.hp{width:42%;height:14px;border:1px solid #e5b6ff;border-radius:99px;overflow:hidden;background:#120a27}
+.hp i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#ff6fdc,#d6a0ff);transition:width .45s}
+.enemyhp i{background:linear-gradient(90deg,#ff6d9d,#ffcb7a)}
+.combatant{position:absolute;top:50%;transform:translateY(-50%);width:35%;text-align:center;z-index:2}
+.combatant.you{left:5%}.combatant.enemy{right:5%}
+.combatant img{width:min(240px,80%);aspect-ratio:3/4;object-fit:cover;border-radius:25px;border:1px solid #e4a7ff;box-shadow:0 0 30px rgba(190,100,255,.35)}
+.combatant.hit img{animation:hit .25s}
+@keyframes hit{50%{transform:translateX(14px) rotate(2deg);filter:brightness(1.8)}}
+.skillbar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:4}
+.skill{width:65px;height:65px;border-radius:50%;border:1px solid #f0baff;background:radial-gradient(circle,#c56cff,#32115c);box-shadow:0 0 18px rgba(194,80,255,.45)}
+.skill:disabled{opacity:.45;cursor:default}
+#victory .panel,#message .panel,#memories .panel,#gift .panel{padding:38px;text-align:center;max-width:800px;width:94vw;margin:auto}
+.victory{font-size:clamp(55px,12vw,110px);color:#ffe7a2;text-shadow:0 0 25px #ffb43d}
+.rewards{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:22px 0}
+.reward{padding:18px 25px;border:1px solid rgba(255,216,140,.55);border-radius:14px;background:rgba(90,48,18,.25)}
+.message{font-size:clamp(25px,5vw,48px);font-style:italic;color:#ffb9ee;line-height:1.25}
+.memgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.memgrid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;border:1px solid rgba(221,159,255,.5);transition:.25s}
+.memgrid img:hover{transform:scale(1.04);box-shadow:0 0 20px #a34cff}
+.giftbox{font-size:120px;filter:drop-shadow(0 0 25px #ff8be7);animation:float 2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
+.finalLine{position:absolute;bottom:14px;left:0;right:0;text-align:center;letter-spacing:2px;color:#f2c8ff;font-size:13px}
 @media(max-width:700px){
-
-    .orbit-photo{
-        width:150px;
-        height:210px;
-
-        opacity:.4;
-    }
-
-    .p5,
-    .p6{
-        display:none;
-    }
-
-    .hero-center{
-        padding:20px;
-    }
-
-    .hero-center h1{
-        font-size:65px;
-
-        letter-spacing:-3px;
-    }
-
-    .hero-date{
-        font-size:10px;
-
-        letter-spacing:5px;
-    }
-
-    .hero-center p{
-        font-size:14px;
-    }
-
-    .card{
-        padding:40px 25px;
-    }
-
-    .card h2{
-        font-size:32px;
-    }
-
-    .gallery{
-        grid-template-columns:1fr;
-    }
-
-    .photo,
-    .photo:nth-child(2),
-    .photo:nth-child(3){
-        height:400px;
-
-        margin:0;
-    }
-
-    .title h2{
-        font-size:38px;
-    }
-
-    .time{
-        min-width:90px;
-    }
-
-    .time strong{
-        font-size:32px;
-    }
-
+ .heroRow{grid-template-columns:1fr;max-width:360px;margin:auto}
+ .heroCard:not(.selected){display:none}
+ .vs{grid-template-columns:1fr 70px 1fr;gap:5px}
+ .vsword{font-size:38px}
+ .fighter img{max-height:330px}
+ .battleArena{min-height:68vh}
+ .combatant{width:42%}.combatant img{width:90%;max-height:290px}
+ .skill{width:55px;height:55px}
+ .memgrid{grid-template-columns:repeat(2,1fr)}
 }
-
 </style>
 </head>
-
-
 <body>
+<div id="app">
+  <div class="stars"></div>
 
-
-<!-- =====================================================
-     INTRO
-===================================================== -->
-
-<div id="intro">
-
-    <div class="intro-content">
-
-        <div class="intro-small">
-            A LITTLE SURPRISE FOR YOU
-        </div>
-
-        <h1>
-            22.07
-        </h1>
-
-        <p>
-            Чамд зориулсан жижигхэн ертөнц ✨
-        </p>
-
-        <button
-            class="start-btn"
-            onclick="startExperience()"
-        >
-            ✨ Нээх
-        </button>
-
+  <section id="intro" class="screen active">
+    <div class="center">
+      <div class="title glow">ОДДЫН<br>РОМАНТИК АЯЛАЛ</div>
+      <div class="subtitle">ТӨРСӨН ӨДРИЙН ТУСГАЙ АЯЛАЛ</div>
+      <p class="mn">Одод дунд эхлэх чамд зориулсан нэгэн түүх...</p>
+      <div class="date">8-р сарын 22</div>
+      <div class="subtitle">НАЙМДУГААР САРЫН 22</div>
+      <button class="btn" onclick="go('login')">✦ ЭХЛЭХ ✦</button>
     </div>
+  </section>
 
+  <section id="login" class="screen">
+    <div class="stars"></div>
+    <div class="panel">
+      <div class="big22">22</div>
+      <div class="subtitle">НАЙМДУГААР САР</div>
+      <p class="mn">Энэ өдөр бол чиний эрхэм өдөр</p>
+      <button class="btn" onclick="go('lobby')">ОРЖ ЭХЛЭХ</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen">
+    <div class="topbar">
+      <div class="logoMini">✦ ОДДЫН РОМАНТИК АЯЛАЛ</div>
+      <div class="currency">⭐ 22,080　💎 2,208</div>
+    </div>
+    <div class="gamegrid">
+      <div class="panel lobbyPanel">
+        <div class="profile">
+          <img class="avatar" src="1.jpg" onerror="this.src='hero1.jpg'">
+          <div><b>ТӨРСӨН ӨДРИЙН БААТАР</b><div class="mn">22-р түвшин</div><div style="height:7px;width:190px;background:#21143c;border-radius:20px;margin-top:7px"><span style="display:block;width:82%;height:100%;background:#d78aff;border-radius:20px"></span></div></div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:clamp(32px,6vw,60px);color:#f1d2ff;text-shadow:0 0 25px #b95dff">✦</div>
+          <h1>ТӨРСӨН ӨДРИЙН БААТАРТ ТАВТАЙ МОРИЛ</h1>
+          <p class="mn">Төрсөн өдрийн тусгай аялал эхлэхэд бэлэн.</p>
+          <button class="btn" onclick="go('heroes')">АЯЛЛЫГ ЭХЛҮҮЛЭХ</button>
+        </div>
+        <div class="lobbyActions">
+          <button class="action">✧ БААТАР</button>
+          <button class="action">▣ ЦҮНХ</button>
+          <button class="action">◇ ДЭЛГҮҮР</button>
+          <button class="action">♜ ЭРЭМБЭ</button>
+          <button class="action">⚙ ТОХИРГОО</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="heroes" class="screen">
+    <div class="gamegrid">
+      <h1 class="heroTitle">БААТРАА СОНГООРОЙ</h1>
+      <div class="heroSub mn">Таны төрсөн өдрийн түүхийг бичих баатраа сонгоорой</div>
+      <div class="heroRow">
+        <div class="heroCard" data-hero="0"><img src="hero1.jpg" alt="Баатар 1"><div class="heroName">САРНЫ ГЭРЭЛ</div><div class="heroRole">ОДДЫН ХАТАН</div></div>
+        <div class="heroCard selected" data-hero="1"><img src="hero2.jpg" alt="Баатар 2"><div class="heroName">САРАН ДУРСАМЖ</div><div class="heroRole">САРНЫ ГҮНЖ</div></div>
+        <div class="heroCard" data-hero="2"><img src="hero3.jpg" alt="Баатар 3"><div class="heroName">ШӨНИЙН ОД</div><div class="heroRole">ШӨНИЙН ХАМГААЛАГЧ</div></div>
+      </div>
+      <div style="text-align:center"><button class="btn" onclick="lockHero()">СОНГОЛТОО БАТЛАХ</button></div>
+    </div>
+  </section>
+
+  <section id="match" class="screen">
+    <div class="center">
+      <h1 class="title" style="font-size:clamp(42px,8vw,75px)">ӨРСӨЛДӨГЧ ОЛДЛОО!</h1>
+      <div class="subtitle">ТУЛААНД БЭЛДЭЖ БАЙНА</div>
+      <div class="matchCircle" id="count">3</div>
+      <div class="subtitle">ТӨРСӨН ӨДРИЙН ТУСГАЙ ТУЛААН</div>
+      <div class="mn">8-р сарын 22-ны тусгай тоглолт</div>
+    </div>
+  </section>
+
+  <section id="vs" class="screen">
+    <div class="center">
+      <div class="vs">
+        <div class="fighter"><img id="youImg" src="hero2.jpg"><h2>ЧИ</h2><div class="mn">САРАН ДУРСАМЖ · САРНЫ ГҮНЖ</div></div>
+        <div class="vsword">VS</div>
+        <div class="fighter"><img src="enemy.jpg" onerror="this.src='hero3.jpg'"><h2>ӨРСӨЛДӨГЧ</h2><div class="mn">ХАР ОД · НУУЦЛАГДСАН</div></div>
+      </div>
+      <button class="btn" onclick="startBattle()">ТУЛААНД ОРОХ</button>
+    </div>
+  </section>
+
+  <section id="battle" class="screen">
+    <div class="center">
+      <div class="battleArena">
+        <div class="healths">
+          <div style="width:42%"><div class="mn">ЧИ</div><div class="hp"><i id="youHP"></i></div></div>
+          <div style="width:42%;text-align:right"><div class="mn">ӨРСӨЛДӨГЧ</div><div class="hp enemyhp"><i id="enemyHP"></i></div></div>
+        </div>
+        <div class="combatant you" id="youF"><img id="battleYou" src="hero2.jpg"><div class="mn">САРАН ДУРСАМЖ</div></div>
+        <div class="combatant enemy" id="enemyF"><img src="enemy.jpg" onerror="this.src='hero3.jpg'"><div class="mn">ХАР ОД</div></div>
+        <div class="skillbar">
+          <button class="skill" onclick="attack(12)">✦</button>
+          <button class="skill" onclick="attack(18)">☾</button>
+          <button class="skill" onclick="attack(25)">✧</button>
+          <button class="skill" onclick="ultimate()">★</button>
+        </div>
+      </div>
+      <p class="mn">Довтолгооны тэмдгүүд дээр дарж тулаанаа удирдаарай.</p>
+    </div>
+  </section>
+
+  <section id="victory" class="screen">
+    <div class="panel">
+      <div class="victory">ЯЛАЛТ!</div>
+      <div class="subtitle">ТӨРСӨН ӨДРИЙН ТУЛААН ДУУСЛАА</div>
+      <div class="rewards">
+        <div class="reward">ТУРШЛАГА<br><b>+220</b></div>
+        <div class="reward">⭐<br><b>+2,208</b></div>
+        <div class="reward">💎<br><b>+22</b></div>
+        <div class="reward">✦<br><b>ОДДЫН БААТАР</b></div>
+      </div>
+      <button class="btn" onclick="go('message')">ҮРГЭЛЖЛҮҮЛЭХ</button>
+    </div>
+  </section>
+
+  <section id="message" class="screen">
+    <div class="panel">
+      <div class="message">ТӨРСӨН ӨДРИЙН МЭНД ХҮРГЭЕ! 💜</div>
+      <p class="mn" style="font-size:18px;line-height:1.8">
+        Энэ өдөр чамд зориулагдсан.<br>
+        Одод хүртэл чамайг аз жаргалтай байгаасай гэж гэрэлтэж байна.
+      </p>
+      <p class="message" style="font-size:26px">ХАЙРТАЙ ШҮҮ ♥</p>
+      <button class="btn" onclick="go('memories')">ДАРААГИЙНХ</button>
+    </div>
+  </section>
+
+  <section id="memories" class="screen">
+    <div class="panel">
+      <h1 class="heroTitle">НАНДИН ДУРСАМЖУУД</h1>
+      <p class="mn">Хамтдаа бүтээсэн мөчүүд...</p>
+      <div class="memgrid">
+        <img src="1.jpg" alt="Дурсамж 1">
+        <img src="2.jpg" alt="Дурсамж 2">
+        <img src="3.jpg" alt="Дурсамж 3">
+        <img src="4.jpg" alt="Дурсамж 4">
+        <img src="5.jpg" alt="Дурсамж 5">
+        <img src="6.jpg" alt="Дурсамж 6">
+      </div>
+      <button class="btn" onclick="go('gift')">БҮХ ДУРСАМЖИЙГ ҮЗЭХ</button>
+    </div>
+  </section>
+
+  <section id="gift" class="screen">
+    <div class="panel">
+      <div class="giftbox">🎁</div>
+      <h1 class="heroTitle">НУУЦ БЭЛЭГ</h1>
+      <p class="mn" style="font-size:18px">Чамд зориулсан жижигхэн бэлэг 💗</p>
+      <button class="btn" onclick="openGift()">БЭЛГИЙГ НЭЭХ</button>
+    </div>
+    <div class="finalLine">✦ 8-Р САРЫН 22 — ӨНӨӨДӨР ЧИ БОЛ ОДДЫН ГОЛ БААТАР ✦</div>
+  </section>
 </div>
-
-
-
-<!-- =====================================================
-     MAIN
-===================================================== -->
-
-<div id="main">
-
-
-<!-- =====================================================
-     HERO
-===================================================== -->
-
-<section class="hero3d">
-
-
-    <!-- BACKGROUND PHOTOS -->
-
-    <div class="photo-orbit">
-
-
-        <div class="orbit-photo p1">
-
-            <img
-                src="YOUR_IMAGE_1.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-        <div class="orbit-photo p2">
-
-            <img
-                src="YOUR_IMAGE_2.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-        <div class="orbit-photo p3">
-
-            <img
-                src="YOUR_IMAGE_3.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-        <div class="orbit-photo p4">
-
-            <img
-                src="YOUR_IMAGE_4.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-        <div class="orbit-photo p5">
-
-            <img
-                src="YOUR_IMAGE_5.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-        <div class="orbit-photo p6">
-
-            <img
-                src="YOUR_IMAGE_6.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-    </div>
-
-
-    <!-- DARK OVERLAY -->
-
-    <div class="hero-overlay"></div>
-
-
-    <!-- CENTER -->
-
-    <div class="hero-center">
-
-
-        <div class="hero-date">
-            JULY 22 · SPECIAL DAY
-        </div>
-
-
-        <h1>
-
-            HAPPY
-
-            <span>
-                BIRTHDAY
-            </span>
-
-        </h1>
-
-
-        <p>
-            Чиний хамгийн онцгой өдөр ✨
-        </p>
-
-
-        <button
-            class="enter-btn"
-            onclick="
-                document
-                .getElementById('message')
-                .scrollIntoView()
-            "
-        >
-            ENTER ✦
-        </button>
-
-
-    </div>
-
-
-    <div class="scroll">
-        SCROLL
-    </div>
-
-
-</section>
-
-
-
-<!-- =====================================================
-     MESSAGE
-===================================================== -->
-
-<section
-    class="message"
-    id="message"
->
-
-
-    <div class="card">
-
-
-        <div class="card-icon">
-            💌
-        </div>
-
-
-        <h2>
-            Чамд зориулъя...
-        </h2>
-
-
-        <p>
-
-            Өнөөдөр дэлхий дээр
-            нэг сайхан хүн мэндэлсэн өдөр.
-            Тэр хүн бол чи. 🤍
-
-            <br><br>
-
-            Амьдралынхаа дараагийн нэг жилийг
-            өмнөхөөсөө илүү олон инээмсэглэл,
-            илүү олон дурсамж,
-            илүү олон аз жаргалаар
-            дүүрэн өнгөрүүлээрэй.
-
-            <br><br>
-
-            Хүссэн бүх зүйл чинь бага багаар
-            биелж, мөрөөдөл бүр чинь
-            бодит болоосой.
-
-            <br><br>
-
-            <b>
-                Төрсөн өдрийн мэнд хүргэе! 🎂✨
-            </b>
-
-        </p>
-
-
-    </div>
-
-
-</section>
-
-
-
-<!-- =====================================================
-     GALLERY
-===================================================== -->
-
-<section class="gallery-section">
-
-
-    <div class="title">
-
-        <small>
-            MEMORIES
-        </small>
-
-        <h2>
-            Дурсамжууд 📸
-        </h2>
-
-    </div>
-
-
-    <div class="gallery">
-
-
-        <div class="photo">
-
-            <img
-                src="YOUR_IMAGE_1.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-        <div class="photo">
-
-            <img
-                src="YOUR_IMAGE_2.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-        <div class="photo">
-
-            <img
-                src="YOUR_IMAGE_3.jpg"
-                alt="memory"
-            >
-
-        </div>
-
-
-    </div>
-
-
-</section>
-
-
-
-<!-- =====================================================
-     COUNTDOWN
-===================================================== -->
-
-<section class="count-section">
-
-
-    <div>
-
-
-        <div class="title">
-
-            <small>
-                JULY 22
-            </small>
-
-            <h2>
-                Төрсөн өдрийн мөч 🎂
-            </h2>
-
-        </div>
-
-
-        <div class="countdown">
-
-
-            <div class="time">
-
-                <strong id="days">
-                    00
-                </strong>
-
-                <span>
-                    ӨДӨР
-                </span>
-
-            </div>
-
-
-            <div class="time">
-
-                <strong id="hours">
-                    00
-                </strong>
-
-                <span>
-                    ЦАГ
-                </span>
-
-            </div>
-
-
-            <div class="time">
-
-                <strong id="minutes">
-                    00
-                </strong>
-
-                <span>
-                    МИНУТ
-                </span>
-
-            </div>
-
-
-            <div class="time">
-
-                <strong id="seconds">
-                    00
-                </strong>
-
-                <span>
-                    СЕКУНД
-                </span>
-
-            </div>
-
-
-        </div>
-
-
-    </div>
-
-
-</section>
-
-
-
-<!-- =====================================================
-     GIFT
-===================================================== -->
-
-<section class="gift-section">
-
-
-    <div class="title">
-
-        <small>
-            ONE MORE THING
-        </small>
-
-        <h2>
-            Нэг бяцхан бэлэг 🎁
-        </h2>
-
-    </div>
-
-
-    <div
-        class="gift"
-        onclick="openGift()"
-    >
-
-
-        <div class="lid"></div>
-
-        <div class="box"></div>
-
-        <div class="ribbon-v"></div>
-
-
-    </div>
-
-
-    <div
-        id="giftMessage"
-        class="gift-message"
-    >
-
-        <h2>
-            🎉 Surprise!
-        </h2>
-
-        <br>
-
-        <p>
-
-            Энэ жижигхэн вебээс илүү
-            чамд сайхан дурсамжууд үлдээсэй. 🤍
-
-            <br><br>
-
-            Инээмсэглэж байгаарай.
-            Чи үнэхээр онцгой хүн шүү. ✨
-
-        </p>
-
-    </div>
-
-
-</section>
-
-
-
-<!-- =====================================================
-     FINAL
-===================================================== -->
-
-<section class="final">
-
-
-    <div>
-
-
-        <h2>
-
-            HAPPY
-            <br>
-            BIRTHDAY
-
-        </h2>
-
-
-        <p>
-
-            22 · 07 · 2026
-
-            <br><br>
-
-            With love 🤍
-
-        </p>
-
-
-    </div>
-
-
-</section>
-
-
-</div>
-
-
-
-<!-- =====================================================
-     JAVASCRIPT
-===================================================== -->
 
 <script>
+let heroIndex=1, youHP=100, enemyHP=100, battleStarted=false;
 
-
-/* =====================================================
-   START EXPERIENCE
-===================================================== */
-
-function startExperience(){
-
-    const intro =
-        document.getElementById("intro");
-
-    intro.style.opacity = "0";
-
-
-    setTimeout(function(){
-
-        intro.style.display = "none";
-
-        document
-            .getElementById("main")
-            .style.display = "block";
-
-        confetti();
-
-    },1200);
-
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='match') startCountdown();
 }
 
+document.querySelectorAll('.heroCard').forEach((card,i)=>{
+  card.addEventListener('click',()=>{
+    heroIndex=i;
+    document.querySelectorAll('.heroCard').forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+  });
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+    const rx=((y/r.height)-.5)*-10, ry=((x/r.width)-.5)*10;
+    card.style.transform=`perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-5px)`;
+  });
+  card.addEventListener('mouseleave',()=>card.style.transform='');
+});
 
-
-/* =====================================================
-   GIFT
-===================================================== */
-
+function lockHero(){
+  const src=`hero${heroIndex+1}.jpg`;
+  document.getElementById('youImg').src=src;
+  document.getElementById('battleYou').src=src;
+  go('match');
+}
+function startCountdown(){
+  let n=3; document.getElementById('count').textContent=n;
+  const t=setInterval(()=>{
+    n--;
+    document.getElementById('count').textContent=n;
+    if(n<=0){clearInterval(t);go('vs')}
+  },900);
+}
+function startBattle(){
+  youHP=100; enemyHP=100; battleStarted=true; updateHP(); go('battle');
+}
+function updateHP(){
+  document.getElementById('youHP').style.width=youHP+'%';
+  document.getElementById('enemyHP').style.width=enemyHP+'%';
+}
+function flash(id){
+  const el=document.getElementById(id);
+  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+}
+function attack(dmg){
+  if(!battleStarted)return;
+  enemyHP=Math.max(0,enemyHP-dmg); flash('enemyF'); updateHP();
+  if(enemyHP<=0){
+    battleStarted=false;
+    setTimeout(()=>go('victory'),700);
+    return;
+  }
+  setTimeout(enemyAttack,450);
+}
+function ultimate(){attack(34)}
+function enemyAttack(){
+  if(!battleStarted)return;
+  youHP=Math.max(0,youHP-(8+Math.floor(Math.random()*10))); flash('youF'); updateHP();
+  if(youHP<=0){
+    battleStarted=false;
+    setTimeout(()=>{
+      alert('Тулаан дууслаа. Дахин оролдоорой!');
+      go('heroes');
+    },500);
+  }
+}
 function openGift(){
-
-    document
-        .getElementById("giftMessage")
-        .classList
-        .add("show");
-
-    confetti();
-
+  alert('💜 Чамд зориулсан хамгийн том бэлэг бол энэ өдрийг аз жаргалтай өнгөрүүлэх шүү. ТӨРСӨН ӨДРИЙН МЭНД ХҮРГЭЕ! 🎂');
 }
 
-
-
-/* =====================================================
-   COUNTDOWN
-===================================================== */
-
-function updateCountdown(){
-
-    const now = new Date();
-
-    let year =
-        now.getFullYear();
-
-
-    let birthday =
-        new Date(
-            year,
-            6,
-            22,
-            0,
-            0,
-            0
-        );
-
-
-    /*
-       Хэрэв 7/22 өнгөрсөн бол
-       дараагийн жилийн 7/22-г авна.
-    */
-
-    if(now > birthday){
-
-        birthday =
-            new Date(
-                year + 1,
-                6,
-                22,
-                0,
-                0,
-                0
-            );
-
-    }
-
-
-    const difference =
-        birthday - now;
-
-
-    const days =
-        Math.floor(
-            difference /
-            (1000*60*60*24)
-        );
-
-
-    const hours =
-        Math.floor(
-            (difference /
-            (1000*60*60)) % 24
-        );
-
-
-    const minutes =
-        Math.floor(
-            (difference /
-            (1000*60)) % 60
-        );
-
-
-    const seconds =
-        Math.floor(
-            (difference / 1000) % 60
-        );
-
-
-    document
-        .getElementById("days")
-        .innerText =
-        String(days)
-        .padStart(2,"0");
-
-
-    document
-        .getElementById("hours")
-        .innerText =
-        String(hours)
-        .padStart(2,"0");
-
-
-    document
-        .getElementById("minutes")
-        .innerText =
-        String(minutes)
-        .padStart(2,"0");
-
-
-    document
-        .getElementById("seconds")
-        .innerText =
-        String(seconds)
-        .padStart(2,"0");
-
-}
-
-
-setInterval(
-    updateCountdown,
-    1000
-);
-
-updateCountdown();
-
-
-
-/* =====================================================
-   CONFETTI
-===================================================== */
-
-function confetti(){
-
-    const symbols = [
-
-        "✨",
-        "💜",
-        "🤍",
-        "🎉",
-        "🎊",
-        "💫",
-        "⭐",
-        "🎈",
-        "💕"
-
-    ];
-
-
-    for(
-        let i = 0;
-        i < 80;
-        i++
-    ){
-
-        const particle =
-            document.createElement("div");
-
-
-        particle.className =
-            "particle";
-
-
-        particle.innerText =
-            symbols[
-                Math.floor(
-                    Math.random() *
-                    symbols.length
-                )
-            ];
-
-
-        particle.style.left =
-            Math.random()*100 + "vw";
-
-
-        particle.style.fontSize =
-            (12 +
-            Math.random()*22) +
-            "px";
-
-
-        particle.style.animationDuration =
-            (3 +
-            Math.random()*5) +
-            "s";
-
-
-        particle.style.animationDelay =
-            Math.random()*2 +
-            "s";
-
-
-        document
-            .body
-            .appendChild(
-                particle
-            );
-
-
-        setTimeout(
-            function(){
-
-                particle.remove();
-
-            },
-            8000
-        );
-
-    }
-
-}
-
-
-/* =====================================================
-   MOUSE PARALLAX
-===================================================== */
-
-const photoWorld =
-    document.querySelector(
-        ".photo-orbit"
-    );
-
-
-document.addEventListener(
-    "mousemove",
-    function(e){
-
-        if(!photoWorld)
-            return;
-
-
-        const x =
-            (e.clientX /
-            window.innerWidth -
-            .5) * 10;
-
-
-        const y =
-            (e.clientY /
-            window.innerHeight -
-            .5) * 7;
-
-
-        photoWorld.style.transform =
-            `
-            translate(-50%,-50%)
-            rotateX(${y}deg)
-            rotateY(${x}deg)
-            `;
-
-    }
-);
-
-
+window.addEventListener('deviceorientation',e=>{
+  const cards=document.querySelectorAll('.heroCard');
+  if(!cards.length)return;
+  const x=Math.max(-12,Math.min(12,e.beta||0)), y=Math.max(-12,Math.min(12,e.gamma||0));
+  cards.forEach((c,i)=>{
+    if(i===heroIndex)c.style.transform=`perspective(800px) rotateX(${x/5}deg) rotateY(${y/5}deg)`;
+  });
+});
 </script>
-
 </body>
 </html>
+'''
+
+path = Path("/mnt/data/odod_romanтик_tursun_odor_game.html")
+# Correct filename to avoid accidental non-ASCII typo and save final file
+path = Path("/mnt/data/odod_romantik_tursun_odor_game.html")
+path.write_text(html, encoding="utf-8")
+print(path)
